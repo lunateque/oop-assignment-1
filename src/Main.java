@@ -1,7 +1,22 @@
 import java.util.Scanner;
 
 public class Main {
+    private static final int[] DEFAULT_LOCKER_SIZES = {10, 20, 20, 30, 50, 80};
+
     public static void main(String[] args) {
+        if (args.length == 2 && args[0].equals("--day")) {
+            try {
+                runDaySimulation(args[1]);
+            } catch (IllegalArgumentException | IllegalStateException e) {
+                System.out.println("Error: " + e.getMessage());
+            }
+            return;
+        }
+        if (args.length != 0) {
+            System.out.println("Error: usage: java Main [--day <6-digit-barcode>]");
+            return;
+        }
+
         Scanner scanner = new Scanner(System.in);
         LockerRoom room = readLockerRoom(scanner);
         if (room == null) {
@@ -10,6 +25,33 @@ public class Main {
 
         System.out.println(room.formatStatus());
         runCommandLoop(scanner, room);
+    }
+
+    public static LockerRoom runDaySimulation(String barcode) {
+        if (barcode == null || !barcode.matches("\\d{6}")) {
+            throw new IllegalArgumentException("barcode must be 6 digits");
+        }
+
+        LockerRoom room = new LockerRoom(DEFAULT_LOCKER_SIZES.length);
+        for (int size : DEFAULT_LOCKER_SIZES) {
+            room.addLocker(size);
+        }
+
+        System.out.println("Day simulation for barcode " + barcode);
+        for (int i = 0; i < 6; i++) {
+            int digit = barcode.charAt(i) - '0';
+            int bagSize = (digit + 1) * 5;
+            executePut(room, "S" + (i + 1), bagSize);
+        }
+
+        executeTake(room, "S2");
+        executeTake(room, "S5");
+
+        executePut(room, "S7", 40);
+        executePut(room, "S8", 15);
+
+        System.out.println(room.formatReport());
+        return room;
     }
 
     private static LockerRoom readLockerRoom(Scanner scanner) {
@@ -89,19 +131,14 @@ public class Main {
                     System.out.println("Error: usage: put <name> <bagSize>");
                     return;
                 }
-                int bagSize = Integer.parseInt(words[2]);
-                Student student = new Student(words[1], bagSize);
-                Locker assigned = room.put(student);
-                System.out.println(student.getName() + " -> locker "
-                        + assigned.getNumber() + " (" + assigned.getSize() + " l)");
+                executePut(room, words[1], Integer.parseInt(words[2]));
                 break;
             case "take":
                 if (words.length != 2) {
                     System.out.println("Error: usage: take <name>");
                     return;
                 }
-                Locker freed = room.take(words[1]);
-                System.out.println(words[1] + " took the bag from locker " + freed.getNumber());
+                executeTake(room, words[1]);
                 break;
             case "where":
                 if (words.length != 2) {
@@ -125,9 +162,36 @@ public class Main {
                 }
                 System.out.println(room.formatReport());
                 break;
+            case "day":
+                if (words.length != 2) {
+                    System.out.println("Error: usage: day <6-digit-barcode>");
+                    return;
+                }
+                runDaySimulation(words[1]);
+                break;
             default:
                 System.out.println("Error: unknown command: " + command);
                 break;
+        }
+    }
+
+    private static void executePut(LockerRoom room, String name, int bagSize) {
+        try {
+            Student student = new Student(name, bagSize);
+            Locker assigned = room.put(student);
+            System.out.println(student.getName() + " -> locker "
+                    + assigned.getNumber() + " (" + assigned.getSize() + " l)");
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
+    private static void executeTake(LockerRoom room, String name) {
+        try {
+            Locker freed = room.take(name);
+            System.out.println(name + " took the bag from locker " + freed.getNumber());
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println("Error: " + e.getMessage());
         }
     }
 }
