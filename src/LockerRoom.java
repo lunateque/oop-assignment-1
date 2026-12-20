@@ -65,6 +65,12 @@ public class LockerRoom {
     }
 
     public Locker take(String name) {
+        Locker locker = findLocker(name);
+        locker.take();
+        return locker;
+    }
+
+    public Locker findLocker(String name) {
         if (name == null || name.isEmpty()) {
             throw new IllegalArgumentException("student name cannot be empty");
         }
@@ -72,8 +78,81 @@ public class LockerRoom {
         if (locker == null) {
             throw new IllegalArgumentException(name + " has no locker");
         }
-        locker.take();
         return locker;
+    }
+
+    public int getOccupiedCount() {
+        int occupied = 0;
+        for (int i = 0; i < count; i++) {
+            if (!lockers[i].isFree()) {
+                occupied++;
+            }
+        }
+        return occupied;
+    }
+
+    public int getFreeVolume() {
+        int total = 0;
+        for (int i = 0; i < count; i++) {
+            if (lockers[i].isFree()) {
+                total += lockers[i].getSize();
+            }
+        }
+        return total;
+    }
+
+    public int getOccupiedVolume() {
+        int total = 0;
+        for (int i = 0; i < count; i++) {
+            if (!lockers[i].isFree()) {
+                total += lockers[i].getSize();
+            }
+        }
+        return total;
+    }
+
+    public int getTotalBagVolume() {
+        int total = 0;
+        for (int i = 0; i < count; i++) {
+            if (!lockers[i].isFree()) {
+                total += lockers[i].getOwner().getBagSize();
+            }
+        }
+        return total;
+    }
+
+    public int getOccupiedEmptyVolume() {
+        int total = 0;
+        for (int i = 0; i < count; i++) {
+            if (!lockers[i].isFree()) {
+                total += lockers[i].getEmptySpace();
+            }
+        }
+        return total;
+    }
+
+    public String formatStatus() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < count; i++) {
+            if (i > 0) {
+                sb.append('\n');
+            }
+            sb.append(lockers[i].toString());
+        }
+        return sb.toString();
+    }
+
+    public String formatReport() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < count; i++) {
+            sb.append(lockers[i].toReportString()).append('\n');
+        }
+        sb.append("Occupied lockers: ").append(getOccupiedCount()).append(" of ").append(count).append('\n');
+        sb.append("Free volume: ").append(getFreeVolume()).append(" l\n");
+        sb.append("Occupied volume: ").append(getOccupiedVolume())
+                .append(" l (bags ").append(getTotalBagVolume())
+                .append(" l, empty ").append(getOccupiedEmptyVolume()).append(" l)");
+        return sb.toString();
     }
 
     private Locker findByOwner(String name) {
