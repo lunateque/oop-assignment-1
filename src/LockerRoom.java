@@ -27,7 +27,7 @@ public class LockerRoom {
 
     public Locker addLocker(int size) {
         if (count >= lockers.length) {
-            throw new IllegalStateException("locker room is full");
+            throw new IllegalStateException("locker room is full (capacity " + lockers.length + ")");
         }
         Locker locker = new Locker(count + 1, size);
         lockers[count] = locker;
@@ -46,7 +46,7 @@ public class LockerRoom {
         Locker best = null;
         for (int i = 0; i < count; i++) {
             Locker candidate = lockers[i];
-            if (!candidate.isFree() || candidate.getSize() < student.getBagSize()) {
+            if (!candidate.canFit(student)) {
                 continue;
             }
             if (best == null
@@ -71,12 +71,10 @@ public class LockerRoom {
     }
 
     public Locker findLocker(String name) {
-        if (name == null || name.isEmpty()) {
-            throw new IllegalArgumentException("student name cannot be empty");
-        }
-        Locker locker = findByOwner(name);
+        String cleanName = normalizeName(name);
+        Locker locker = findByOwner(cleanName);
         if (locker == null) {
-            throw new IllegalArgumentException(name + " has no locker");
+            throw new IllegalArgumentException(cleanName + " has no locker");
         }
         return locker;
     }
@@ -153,6 +151,13 @@ public class LockerRoom {
                 .append(" l (bags ").append(getTotalBagVolume())
                 .append(" l, empty ").append(getOccupiedEmptyVolume()).append(" l)");
         return sb.toString();
+    }
+
+    private String normalizeName(String name) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("student name cannot be empty");
+        }
+        return name.trim();
     }
 
     private Locker findByOwner(String name) {

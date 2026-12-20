@@ -31,6 +31,10 @@ public class Locker {
         return owner == null;
     }
 
+    public boolean canFit(Student student) {
+        return student != null && isFree() && student.getBagSize() <= size;
+    }
+
     public void put(Student student) {
         if (student == null) {
             throw new IllegalArgumentException("student cannot be null");

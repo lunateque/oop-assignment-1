@@ -3,10 +3,10 @@ public class Student {
     private int bagSize;
 
     public Student(String name, int bagSize) {
-        if (name == null || name.isEmpty()) {
+        if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("student name cannot be empty");
         }
-        this.name = name;
+        this.name = name.trim();
         setBagSize(bagSize);
     }
 
